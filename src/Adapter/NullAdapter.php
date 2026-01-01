@@ -89,6 +89,14 @@ class NullAdapter extends AbstractAdapter
     /**
      * @inheritdoc
      */
+    public function metadata($path, Config $config)
+    {
+        return false;
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function getSize($path)
     {
         return false;

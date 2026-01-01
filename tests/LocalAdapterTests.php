@@ -566,4 +566,47 @@ class LocalAdapterTests extends TestCase
         $root = $this->root . 'fail.plz';
         new Local($root);
     }
+
+    public function testMetadataForFile()
+    {
+        $this->adapter->write('test.txt', 'contents', new Config());
+        $result = $this->adapter->metadata('test.txt', new Config());
+
+        $this->assertInternalType('array', $result);
+        $this->assertEquals('file', $result['type']);
+        $this->assertEquals('test.txt', $result['path']);
+        $this->assertArrayHasKey('size', $result);
+        $this->assertArrayHasKey('timestamp', $result);
+        $this->assertArrayHasKey('mimetype', $result);
+        $this->assertArrayHasKey('visibility', $result);
+    }
+
+    public function testMetadataForDirectory()
+    {
+        $this->adapter->createDir('test-dir', new Config());
+        $result = $this->adapter->metadata('test-dir', new Config());
+
+        $this->assertInternalType('array', $result);
+        $this->assertEquals('dir', $result['type']);
+        $this->assertEquals('test-dir', $result['path']);
+        $this->assertArrayHasKey('timestamp', $result);
+        $this->assertArrayHasKey('visibility', $result);
+    }
+
+    public function testMetadataWithSpecificFields()
+    {
+        $this->adapter->write('test.txt', 'contents', new Config());
+        $config = new Config(['fields' => ['mimetype']]);
+        $result = $this->adapter->metadata('test.txt', $config);
+
+        $this->assertInternalType('array', $result);
+        $this->assertArrayHasKey('mimetype', $result);
+        $this->assertEquals('text/plain', $result['mimetype']);
+    }
+
+    public function testMetadataForNonExistentFile()
+    {
+        $result = $this->adapter->metadata('nonexistent.txt', new Config());
+        $this->assertFalse($result);
+    }
 }

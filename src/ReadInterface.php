@@ -51,6 +51,16 @@ interface ReadInterface
     public function getMetadata($path);
 
     /**
+     * Get metadata of a file or directory with optional configuration.
+     *
+     * @param string $path
+     * @param Config $config Configuration object with options like 'fields'
+     *
+     * @return array|false
+     */
+    public function metadata($path, Config $config);
+
+    /**
      * Get the size of a file.
      *
      * @param string $path

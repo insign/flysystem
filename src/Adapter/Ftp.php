@@ -414,6 +414,52 @@ class Ftp extends AbstractFtpAdapter
     /**
      * @inheritdoc
      */
+    public function metadata($path, Config $config)
+    {
+        $metadata = $this->getMetadata($path);
+
+        if ($metadata === false) {
+            return false;
+        }
+
+        $fields = $config->get('fields', []);
+
+        // If specific fields are requested, fetch only those
+        if ( ! empty($fields)) {
+            if (in_array('mimetype', $fields) && $metadata['type'] === 'file') {
+                $mimetypeInfo = $this->getMimetype($path);
+                if ($mimetypeInfo && isset($mimetypeInfo['mimetype'])) {
+                    $metadata['mimetype'] = $mimetypeInfo['mimetype'];
+                }
+            }
+
+            if (in_array('timestamp', $fields)) {
+                $timestampInfo = $this->getTimestamp($path);
+                if ($timestampInfo && isset($timestampInfo['timestamp'])) {
+                    $metadata['timestamp'] = $timestampInfo['timestamp'];
+                }
+            }
+        } else {
+            // By default, include mimetype for files and timestamp
+            if ($metadata['type'] === 'file') {
+                $mimetypeInfo = $this->getMimetype($path);
+                if ($mimetypeInfo && isset($mimetypeInfo['mimetype'])) {
+                    $metadata['mimetype'] = $mimetypeInfo['mimetype'];
+                }
+            }
+
+            $timestampInfo = $this->getTimestamp($path);
+            if ($timestampInfo && isset($timestampInfo['timestamp'])) {
+                $metadata['timestamp'] = $timestampInfo['timestamp'];
+            }
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function getMimetype($path)
     {
         if ( ! $metadata = $this->getMetadata($path)) {

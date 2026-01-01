@@ -359,6 +359,18 @@ class Filesystem implements FilesystemInterface
     /**
      * @inheritdoc
      */
+    public function metadata($path, array $config = [])
+    {
+        $path = Util::normalizePath($path);
+        $this->assertPresent($path);
+        $config = $this->prepareConfig($config);
+
+        return $this->getAdapter()->metadata($path, $config);
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function get($path, Handler $handler = null)
     {
         $path = Util::normalizePath($path);

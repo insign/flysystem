@@ -307,6 +307,60 @@ class Local extends AbstractAdapter
     /**
      * @inheritdoc
      */
+    public function metadata($path, Config $config)
+    {
+        $location = $this->applyPathPrefix($path);
+        clearstatcache(false, $location);
+
+        if ( ! file_exists($location)) {
+            return false;
+        }
+
+        $info = new SplFileInfo($location);
+        $metadata = $this->normalizeFileInfo($info);
+
+        if ($metadata === false) {
+            return false;
+        }
+
+        $fields = $config->get('fields', []);
+
+        // If specific fields are requested, fetch only those
+        if ( ! empty($fields)) {
+            if (in_array('mimetype', $fields) && $metadata['type'] === 'file') {
+                $mimetypeInfo = $this->getMimetype($path);
+                if ($mimetypeInfo && isset($mimetypeInfo['mimetype'])) {
+                    $metadata['mimetype'] = $mimetypeInfo['mimetype'];
+                }
+            }
+
+            if (in_array('visibility', $fields)) {
+                $visibilityInfo = $this->getVisibility($path);
+                if ($visibilityInfo && isset($visibilityInfo['visibility'])) {
+                    $metadata['visibility'] = $visibilityInfo['visibility'];
+                }
+            }
+        } else {
+            // By default, include mimetype for files and visibility
+            if ($metadata['type'] === 'file') {
+                $mimetypeInfo = $this->getMimetype($path);
+                if ($mimetypeInfo && isset($mimetypeInfo['mimetype'])) {
+                    $metadata['mimetype'] = $mimetypeInfo['mimetype'];
+                }
+            }
+
+            $visibilityInfo = $this->getVisibility($path);
+            if ($visibilityInfo && isset($visibilityInfo['visibility'])) {
+                $metadata['visibility'] = $visibilityInfo['visibility'];
+            }
+        }
+
+        return $metadata;
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function getSize($path)
     {
         return $this->getMetadata($path);

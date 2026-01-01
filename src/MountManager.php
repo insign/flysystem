@@ -362,6 +362,23 @@ class MountManager implements FilesystemInterface
     }
 
     /**
+     * Get a file or directory's metadata with optional configuration.
+     *
+     * @param string $path   The path to the file or directory.
+     * @param array  $config An optional configuration array.
+     *
+     * @throws FileNotFoundException
+     *
+     * @return array|false The file metadata or false on failure.
+     */
+    public function metadata($path, array $config = [])
+    {
+        list($prefix, $path) = $this->getPrefixAndPath($path);
+
+        return $this->getFilesystem($prefix)->metadata($path, $config);
+    }
+
+    /**
      * Get a file's size.
      *
      * @param string $path The path to the file.

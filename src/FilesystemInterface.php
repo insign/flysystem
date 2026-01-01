@@ -59,6 +59,24 @@ interface FilesystemInterface
     public function getMetadata($path);
 
     /**
+     * Get a file or directory's metadata with optional configuration.
+     *
+     * This method allows retrieving metadata with additional options,
+     * such as specifying which metadata fields to include.
+     *
+     * @param string $path   The path to the file or directory.
+     * @param array  $config An optional configuration array.
+     *                       Supported options:
+     *                       - 'fields' (array): Specific fields to retrieve
+     *                         (e.g., ['size', 'mimetype', 'timestamp', 'visibility'])
+     *
+     * @throws FileNotFoundException
+     *
+     * @return array|false The file metadata or false on failure.
+     */
+    public function metadata($path, array $config = []);
+
+    /**
      * Get a file's size.
      *
      * @param string $path The path to the file.

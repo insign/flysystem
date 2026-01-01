@@ -463,4 +463,51 @@ class FilesystemTests extends TestCase
         $this->expectException('BadMethodCallException');
         $this->filesystem->invalidCall();
     }
+
+    public function testMetadata()
+    {
+        $path = 'success.txt';
+        $expected = [
+            'path' => $path,
+            'type' => 'file',
+            'size' => 1234,
+            'visibility' => 'public',
+            'mimetype' => 'text/plain',
+            'timestamp' => 2345,
+        ];
+        $this->prophecy->has($path)->willReturn(true);
+        $this->prophecy->metadata($path, $this->config)->willReturn($expected);
+        $output = $this->filesystem->metadata($path);
+        $this->assertEquals($expected, $output);
+    }
+
+    public function testMetadataWithConfig()
+    {
+        $path = 'success.txt';
+        $expected = [
+            'path' => $path,
+            'type' => 'file',
+            'mimetype' => 'text/plain',
+        ];
+        $this->prophecy->has($path)->willReturn(true);
+        $this->prophecy->metadata($path, $this->config)->willReturn($expected);
+        $output = $this->filesystem->metadata($path, ['fields' => ['mimetype']]);
+        $this->assertEquals($expected, $output);
+    }
+
+    public function testMetadataFail()
+    {
+        $path = 'success.txt';
+        $this->prophecy->has($path)->willReturn(true);
+        $this->prophecy->metadata($path, $this->config)->willReturn(false);
+        $output = $this->filesystem->metadata($path);
+        $this->assertFalse($output);
+    }
+
+    public function testMetadataOnFileThatDoesNotExist()
+    {
+        $this->expectException(FileNotFoundException::class);
+        $this->prophecy->has('path.txt')->willReturn(false);
+        $this->filesystem->metadata('path.txt');
+    }
 }
